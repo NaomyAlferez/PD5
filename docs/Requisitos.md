@@ -1,17 +1,20 @@
-# Requisitos del Sistema
+# Especificacion de Requisitos
 
-## 1. Casos de Uso
+## 1. Requisitos Funcionales
 
-| ID | Nombre del Caso de Uso | Descripción |
-| :--- | :--- | :--- |
-| **CU-01** | **Consultar Catálogo de Stands** | El sistema permite visualizar todos los stands con su identificador, área en $m^2$, costo calculado y estado actual (`DISPONIBLE`, `RESERVADO`, `OCUPADO`, `BLOQUEADO`). |
-| **CU-02** | **Gestionar Reservaciones y Pagos** | El sistema registra el vínculo entre una Editorial y un Stand, controlando la vigencia del apartado, el descuento por pronto pago y el porcentaje cubierto. |
-| **CU-03** | **Emitir Notificaciones de Vencimiento** | El sistema evalúa las fechas configuradas y notifica a las editoriales cuando su reserva o el beneficio de pronto pago están por vencer, y cuando se acerca la fecha máxima de ocupación. |
+| ID | Nombre | Descripcion |
+| --- | --- | --- |
+| RF-01 | CRUD de Stands | Registrar, consultar (todos y por ID), actualizar y eliminar stands. |
+| RF-02 | CRUD de Editoriales | Registrar, consultar (todos y por ID), actualizar y eliminar editoriales. |
+| RF-03 | CRUD de Reservaciones | Registrar, consultar (todos y por ID), actualizar y eliminar reservaciones vinculando stand y editorial. |
+| RF-04 | Validacion de datos | Validar IDs, precios, dimensiones, correo, montos y fechas antes de guardar o actualizar. |
+| RF-05 | Alertas y notificaciones | Generar notificaciones a partir del estado de stands, editoriales y reservaciones. |
 
-## 2. Historias de Usuario
+## 2. Requisitos No Funcionales
 
-| ID | Rol | *Quiero...* | *Para...* |
-| :--- | :--- | :--- | :--- |
-| **HU-01** | Administrador | visualizar el listado completo de stands, editoriales y reservaciones almacenados en la base de datos | conocer la ocupación actual de la feria. |
-| **HU-02** | Administrador | bloquear stands específicos antes del despliegue general del sistema | asegurar espacios en negociación interna y transferirlos posteriormente a la editorial correspondiente. |
-| **HU-03** | Editorial | recibir notificaciones oportunas sobre el vencimiento de mi reserva y las fechas límite de pronto pago | liquidar mi stand a tiempo sin perder mi descuento ni mi espacio asignado. |
+| ID | Nombre | Descripcion |
+| --- | --- | --- |
+| RNF-01 | Arquitectura MVC + DAO | Separar vista, controladores, modelos, DAOs y conexion a base de datos. |
+| RNF-02 | Manejo de excepciones | Usar DatoInvalidoException, EntidadNoEncontradaException y AccesoDatosException. |
+| RNF-03 | Consultas seguras | Usar PreparedStatement y cerrar recursos con try-with-resources. |
+| RNF-04 | Control de versiones | Mantener el codigo y la documentacion actualizados en Git y GitHub. |
