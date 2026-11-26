@@ -1,6 +1,8 @@
 package mx.uady.filey.dao;
 
 import mx.uady.filey.config.ConexionBD;
+import mx.uady.filey.excepcion.AccesoDatosException;
+import mx.uady.filey.excepcion.EntidadNoEncontradaException;
 import mx.uady.filey.modelo.Editorial;
 
 import java.sql.Connection;
@@ -23,13 +25,12 @@ public class EditorialDAO {
             stmt.setString(4, editorial.getTelefono());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.err.println("Error al insertar Editorial: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("EditorialDAO.insertar", e.getMessage(), e);
         }
     }
 
-    // READ (Todas)
-    public List<Editorial> obtenerTodas() {
+    // READ (Todos)
+    public List<Editorial> obtenerTodos() {
         List<Editorial> editoriales = new ArrayList<>();
         String sql = "SELECT id, nombre, correo, telefono FROM Editorial";
         try (Connection conn = ConexionBD.obtenerConexion();
@@ -44,7 +45,7 @@ public class EditorialDAO {
                 ));
             }
         } catch (SQLException e) {
-            System.err.println("Error al leer la tabla Editorial: " + e.getMessage());
+            throw new AccesoDatosException("EditorialDAO.obtenerTodos", e.getMessage(), e);
         }
         return editoriales;
     }
@@ -66,9 +67,9 @@ public class EditorialDAO {
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error al buscar Editorial: " + e.getMessage());
+            throw new AccesoDatosException("EditorialDAO.obtenerPorId", e.getMessage(), e);
         }
-        return null;
+        throw new EntidadNoEncontradaException("Editorial", id);
     }
 
     // UPDATE
@@ -80,10 +81,13 @@ public class EditorialDAO {
             stmt.setString(2, editorial.getCorreo());
             stmt.setString(3, editorial.getTelefono());
             stmt.setInt(4, editorial.getId());
-            return stmt.executeUpdate() > 0;
+            int filas = stmt.executeUpdate();
+            if (filas == 0) {
+                throw new EntidadNoEncontradaException("Editorial", editorial.getId());
+            }
+            return true;
         } catch (SQLException e) {
-            System.err.println("Error al actualizar Editorial: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("EditorialDAO.actualizar", e.getMessage(), e);
         }
     }
 
@@ -93,10 +97,13 @@ public class EditorialDAO {
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
+            int filas = stmt.executeUpdate();
+            if (filas == 0) {
+                throw new EntidadNoEncontradaException("Editorial", id);
+            }
+            return true;
         } catch (SQLException e) {
-            System.err.println("Error al eliminar Editorial: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("EditorialDAO.eliminar", e.getMessage(), e);
         }
     }
 }

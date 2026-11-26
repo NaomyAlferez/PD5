@@ -1,6 +1,8 @@
 package mx.uady.filey.dao;
 
 import mx.uady.filey.config.ConexionBD;
+import mx.uady.filey.excepcion.AccesoDatosException;
+import mx.uady.filey.excepcion.EntidadNoEncontradaException;
 import mx.uady.filey.modelo.Reservacion;
 
 import java.sql.Connection;
@@ -27,33 +29,34 @@ public class ReservacionDAO {
             stmt.setBoolean(7, r.isAplicaProntoPago());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.err.println("Error al insertar Reservacion: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("ReservacionDAO.insertar", e.getMessage(), e);
         }
     }
 
-    // READ (Todas)
-    public List<Reservacion> obtenerTodas() {
-        List<Reservacion> reservaciones = new ArrayList<>();
+    // READ (Todos)
+    public List<Reservacion> obtenerTodos() {
+        List<Reservacion> lista = new ArrayList<>();
         String sql = "SELECT id, id_stand, id_editorial, fecha_reserva, fecha_vencimiento, monto_pagado, aplica_pronto_pago FROM Reservacion";
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
-                reservaciones.add(new Reservacion(
+                Date fReserva = rs.getDate("fecha_reserva");
+                Date fVenc = rs.getDate("fecha_vencimiento");
+                lista.add(new Reservacion(
                         rs.getInt("id"),
                         rs.getInt("id_stand"),
                         rs.getInt("id_editorial"),
-                        rs.getDate("fecha_reserva").toLocalDate(),
-                        rs.getDate("fecha_vencimiento").toLocalDate(),
+                        fReserva != null ? fReserva.toLocalDate() : null,
+                        fVenc != null ? fVenc.toLocalDate() : null,
                         rs.getDouble("monto_pagado"),
                         rs.getBoolean("aplica_pronto_pago")
                 ));
             }
         } catch (SQLException e) {
-            System.err.println("Error al leer la tabla Reservacion: " + e.getMessage());
+            throw new AccesoDatosException("ReservacionDAO.obtenerTodos", e.getMessage(), e);
         }
-        return reservaciones;
+        return lista;
     }
 
     // READ (Por ID)
@@ -64,21 +67,23 @@ public class ReservacionDAO {
             stmt.setInt(1, id);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
+                    Date fReserva = rs.getDate("fecha_reserva");
+                    Date fVenc = rs.getDate("fecha_vencimiento");
                     return new Reservacion(
                             rs.getInt("id"),
                             rs.getInt("id_stand"),
                             rs.getInt("id_editorial"),
-                            rs.getDate("fecha_reserva").toLocalDate(),
-                            rs.getDate("fecha_vencimiento").toLocalDate(),
+                            fReserva != null ? fReserva.toLocalDate() : null,
+                            fVenc != null ? fVenc.toLocalDate() : null,
                             rs.getDouble("monto_pagado"),
                             rs.getBoolean("aplica_pronto_pago")
                     );
                 }
             }
         } catch (SQLException e) {
-            System.err.println("Error al buscar Reservacion: " + e.getMessage());
+            throw new AccesoDatosException("ReservacionDAO.obtenerPorId", e.getMessage(), e);
         }
-        return null;
+        throw new EntidadNoEncontradaException("Reservacion", id);
     }
 
     // UPDATE
@@ -93,10 +98,13 @@ public class ReservacionDAO {
             stmt.setDouble(5, r.getMontoPagado());
             stmt.setBoolean(6, r.isAplicaProntoPago());
             stmt.setInt(7, r.getId());
-            return stmt.executeUpdate() > 0;
+            int filas = stmt.executeUpdate();
+            if (filas == 0) {
+                throw new EntidadNoEncontradaException("Reservacion", r.getId());
+            }
+            return true;
         } catch (SQLException e) {
-            System.err.println("Error al actualizar Reservacion: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("ReservacionDAO.actualizar", e.getMessage(), e);
         }
     }
 
@@ -106,10 +114,13 @@ public class ReservacionDAO {
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
+            int filas = stmt.executeUpdate();
+            if (filas == 0) {
+                throw new EntidadNoEncontradaException("Reservacion", id);
+            }
+            return true;
         } catch (SQLException e) {
-            System.err.println("Error al eliminar Reservacion: " + e.getMessage());
-            return false;
+            throw new AccesoDatosException("ReservacionDAO.eliminar", e.getMessage(), e);
         }
     }
 }
